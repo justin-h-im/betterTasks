@@ -21,7 +21,6 @@ class BetterTasksDisplay(QMainWindow):
         screen_geometry = screen.geometry()
         self.setGeometry(0, 0, screen_geometry.width(), screen_geometry.height())
 
-        # Main Central Engine Widget
         self.main_widget = QWidget()
         self.setCentralWidget(self.main_widget)
         
@@ -30,16 +29,13 @@ class BetterTasksDisplay(QMainWindow):
         root_layout.setContentsMargins(60, 40, 60, 60)
         root_layout.setSpacing(20)
 
-        # --- STEP 1: TOP PANEL CONTROL BANNER ---
         top_bar_layout = QHBoxLayout()
         
-        # App Title Badge
         app_title = QLabel("betterTasks // Workspace Control Panel")
         app_title.setStyleSheet("color: rgba(255, 255, 255, 0.4); font-size: 14px; font-weight: bold; font-family: 'Segoe UI';")
         top_bar_layout.addWidget(app_title)
         top_bar_layout.addStretch()
 
-        # Permanent Task Generation Button
         self.add_task_btn = QPushButton("Add Custom Task")
         self.add_task_btn.setCursor(Qt.PointingHandCursor)
         self.add_task_btn.setStyleSheet("""
@@ -57,13 +53,11 @@ class BetterTasksDisplay(QMainWindow):
                 color: black;
             }
         """)
-        # Link button click execution behavior straight to our input form popup
         self.add_task_btn.clicked.connect(self.open_task_creator)
         top_bar_layout.addWidget(self.add_task_btn)
         
         root_layout.addLayout(top_bar_layout)
 
-        # --- STEP 2: BOTTOM GRID CONTAINER (DATA COLUMNS) ---
         grid_container = QWidget()
         self.main_layout = QHBoxLayout(grid_container)
         self.main_layout.setContentsMargins(0, 0, 0, 0)
@@ -71,11 +65,9 @@ class BetterTasksDisplay(QMainWindow):
         
         root_layout.addWidget(grid_container, 1)
 
-        # Optional: You can keep the right-click menu fallback active as a secondary hook
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.show_right_click_menu)
 
-        # Populate baseline cards
         self.refresh_dashboard_view()
 
     def open_task_creator(self):
@@ -184,11 +176,56 @@ class BetterTasksDisplay(QMainWindow):
         
         badge_layout.addWidget(assignee_lbl)
         badge_layout.addWidget(weight_lbl)
+        badge_layout.addStretch()
+
+        complete_btn = QPushButton("✓ Complete")
+        complete_btn.setCursor(Qt.PointingHandCursor)
+        complete_btn.setFixedWidth(90)
+        complete_btn.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(46, 204, 113, 0.15);
+                color: #2ECC71;
+                border: 1px solid #2ECC71;
+                border-radius: 4px;
+                padding: 4px 8px;
+                font-size: 11px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background-color: #2ECC71;
+                color: black;
+            }
+        """)
+
+        task_id = task['id']
+        complete_btn.clicked.connect(lambda: self.mark_task_done(task_id))
+        badge_layout.addWidget(complete_btn)
         
         layout.addWidget(title)
         layout.addWidget(desc)
         layout.addLayout(badge_layout)
         target_column.addWidget(card_frame)
+
+    def mark_task_done(self, task_id):
+        """Updates the selected task's status to archive it from the desktop dashboard view."""
+        with self.db._get_connection() as conn:
+            cursor = conn.execute("SELECT * FROM tasks WHERE id = ?", (task_id,))
+            task = cursor.fetchone()
+            
+        if task:
+            self.db.save_task(
+                task_id=task['id'],
+                source=task['source'],
+                title=task['title'],
+                description=task['description'],
+                due_datetime=task['due_datetime'],
+                status='DONE', 
+                assigned_to=task['assigned_to'],
+                urgency_weight=task['urgency_weight'],
+                course_name=task['course_name']
+            )
+            
+            self.refresh_dashboard_view()
 
     def show_right_click_menu(self, pos):
         from PySide6.QtWidgets import QMenu
