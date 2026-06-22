@@ -15,7 +15,7 @@ class AchromaticLauncher(QWidget):
         self.setWindowFlags(Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint)
         self.setFixedSize(340, 180)
         
-        # brutalist styling
+        # minimalist styling
         self.setStyleSheet("""
             QWidget {
                 background-color: #000000;

@@ -60,7 +60,7 @@ class TaskCreatorWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(30, 25, 30, 30)
 
-        header_lbl = QLabel("// DATA_ENTRY_SEQUENCE_INITIALIZED")
+        header_lbl = QLabel("// DATA_ENTRY")
         header_lbl.setStyleSheet("color: #444444; font-size: 10px; margin-top: 0px;")
         layout.addWidget(header_lbl)
 
